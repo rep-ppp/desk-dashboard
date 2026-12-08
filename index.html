@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>iPhone 8 Desk Dashboard</title>
+  <style>
+    :root {
+      --bg-color: #000000;
+      --card-bg: #111215;
+      --text-main: #ffffff;
+      --text-sub: #9ca3af;
+      --accent: #38bdf8;
+      --border: #1f2229;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    /* 가로 모드 (기본 탁상 거치) */
+    @media (orientation: landscape) {
+      body {
+        flex-direction: row;
+      }
+      .left-panel {
+        flex: 1.45;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .right-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: 100%;
+      }
+      .clock-time {
+        font-size: 21vw;
+      }
+    }
+
+    /* 세로 모드 (스탠드 거치) */
+    @media (orientation: portrait) {
+      body {
+        flex-direction: column;
+      }
+      .left-panel {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .right-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+      }
+      .clock-time {
+        font-size: 25vw;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    /* 초대형 시계 영역 */
+    .clock-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .date-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .clock-time {
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .clock-sec {
+      font-size: 0.28em;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 4px;
+    }
+
+    /* 날씨 영역 */
+    .weather-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+    }
+
+    .weather-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-icon {
+      font-size: 2.2rem;
+    }
+
+    .weather-temp {
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-desc {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .weather-right {
+      text-align: right;
+    }
+
+    .location-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .temp-range {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* 일정 및 할 일 영역 */
+    .schedule-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .refresh-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.98rem;
+      line-height: 1.3;
+    }
+
+    .item-row.past {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .event-dot {
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .event-time {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      font-size: 0.9rem;
+    }
+
+    .event-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .task-check {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--text-sub);
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .empty-msg {
+      color: #6b7280;
+      font-size: 0.9rem;
+      text-align: center;
+      margin: auto 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 좌측(또는 상단): 대형 시계 + 날씨 -->
+  <div class="left-panel">
+    <div class="card clock-box" onclick="requestWakeLock()">
+      <div class="date-text" id="dateDisplay">날짜 불러오는 중...</div>
+      <div class="clock-time" id="clockDisplay">00:00<span class="clock-sec">00</span></div>
+    </div>
+
+    <div class="card weather-box" onclick="fetchWeather()">
+      <div class="weather-left">
+        <div class="weather-icon" id="weatherIcon">⏳</div>
+        <div>
+          <div class="weather-temp" id="weatherTemp">--°</div>
+          <div class="weather-desc" id="weatherDesc">위치 확인 중</div>
+        </div>
+      </div>
+      <div class="weather-right">
+        <div class="location-name" id="locationName">현재 위치</div>
+        <div class="temp-range" id="tempRange">최저 --° / 최고 --°</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우측(또는 하단): 오늘 일정 + 할 일 -->
+  <div class="right-panel">
+    <div class="card schedule-card" style="flex: 1.3;">
+      <div class="section-header">
+        <span>📅 오늘의 일정</span>
+        <button class="refresh-btn" onclick="fetchSchedule()">새로고침</button>
+      </div>
+      <div class="list-container" id="eventList">
+        <div class="empty-msg">일정을 불러오는 중...</div>
+      </div>
+    </div>
+
+    <div class="card schedule-card" style="flex: 1;">
+      <div class="section-header">
+        <span>✅ 할 일 (미리알림)</span>
+      </div>
+      <div class="list-container" id="taskList">
+        <div class="empty-msg">할 일을 불러오는 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ▼ 여기에 1단계에서 배포한 Google Apps Script 웹 앱 URL을 입력하세요
+    const GAS_WEB_APP_URL = "여기에_웹앱_URL_붙여넣기";
+
+    // 1. 24시간 시계 및 날짜 업데이트
+    function updateClock() {
+      const now = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const month = now.getMonth() + 1;
+      const date = now.getDate();
+      const dayName = days[now.getDay()];
+
+      document.getElementById('dateDisplay').textContent = `${month}월 ${date}일 (${dayName})`;
+
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('clockDisplay').innerHTML = `${hours}:${minutes}<span class="clock-sec">${seconds}</span>`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 2. 현재 위치(Wi-Fi/GPS) 기반 날씨 가져오기 (Open-Meteo)
+    function fetchWeather() {
+      if (!navigator.geolocation) {
+        document.getElementById('weatherDesc').textContent = "위치 기능 미지원";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        try {
+          // 날씨 데이터 요청
+          const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul`);
+          const weatherData = await weatherRes.json();
+
+          const temp = Math.round(weatherData.current_weather.temperature);
+          const code = weatherData.current_weather.weathercode;
+          const minT = Math.round(weatherData.daily.temperature_2m_min[0]);
+          const maxT = Math.round(weatherData.daily.temperature_2m_max[0]);
+
+          const info = parseWeatherCode(code);
+          document.getElementById('weatherIcon').textContent = info.icon;
+          document.getElementById('weatherTemp').textContent = `${temp}°`;
+          document.getElementById('weatherDesc').textContent = info.desc;
+          document.getElementById('tempRange').textContent = `최저 ${minT}° / 최고 ${maxT}°`;
+
+          // 동네 이름 역지오코딩
+          const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`);
+          const geoData = await geoRes.json();
+          const area = geoData.locality || geoData.city || "현재 위치";
+          document.getElementById('locationName').textContent = area;
+        } catch (e) {
+          document.getElementById('weatherDesc').textContent = "날씨 수신 오류";
+        }
+      }, () => {
+        document.getElementById('weatherDesc').textContent = "위치 권한 필요";
+      }, { enableHighAccuracy: false, timeout: 10000 });
+    }
+
+    function parseWeatherCode(code) {
+      if (code === 0) return { icon: '☀️', desc: '맑음' };
+      if (code <= 3) return { icon: '⛅', desc: '구름 조금' };
+      if (code <= 48) return { icon: '🌫️', desc: '안개' };
+      if (code <= 67) return { icon: '🌧️', desc: '비' };
+      if (code <= 77) return { icon: '❄️', desc: '눈' };
+      if (code <= 82) return { icon: '🌦️', desc: '소나기' };
+      return { icon: '⛈️', desc: '뇌우' };
+    }
+
+    // 3. Google 캘린더 일정 및 할 일 가져오기
+    async function fetchSchedule() {
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("여기에")) {
+        document.getElementById('eventList').innerHTML = '<div class="empty-msg">Apps Script URL을 설정하세요</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL);
+        const data = await res.json();
+        const nowMs = Date.now();
+
+        // 일정 렌더링
+        const eventContainer = document.getElementById('eventList');
+        if (!data.events || data.events.length === 0) {
+          eventContainer.innerHTML = '<div class="empty-msg">오늘 등록된 일정이 없습니다</div>';
+        } else {
+          eventContainer.innerHTML = data.events.map(ev => {
+            const isPast = !ev.isAllDay && ev.endTime < nowMs;
+            return `
+              <div class="item-row ${isPast ? 'past' : ''}">
+                <div class="event-dot" style="background:${ev.color}"></div>
+                <div class="event-time">${ev.timeStr}</div>
+                <div class="event-title">${escapeHtml(ev.title)}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 할 일 렌더링
+        const taskContainer = document.getElementById('taskList');
+        if (!data.tasks || data.tasks.length === 0) {
+          taskContainer.innerHTML = '<div class="empty-msg">남은 할 일이 없습니다</div>';
+        } else {
+          taskContainer.innerHTML = data.tasks.map(t => `
+            <div class="item-row">
+              <div class="task-check"></div>
+              <div class="event-title">${escapeHtml(t.title)}</div>
+            </div>
+          `).join('');
+        }
+      } catch (e) {
+        document.getElementById('eventList').innerHTML = '<div class="empty-msg">일정 불러오기 실패</div>';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // 4. 화면 자동 꺼짐 방지 (Wake Lock API)
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    // 초기 실행 및 주기적 갱신 (날씨 30분, 일정 10분)
+    fetchWeather();
+    fetchSchedule();
+    requestWakeLock();
+    setInterval(fetchWeather, 30 * 60 * 1000);
+    setInterval(fetchSchedule, 10 * 60 * 1000);
+  </script>
+</body>
+</html>
