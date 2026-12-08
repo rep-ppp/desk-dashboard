@@ -37,9 +37,7 @@
 
     /* 가로 모드 (기본 탁상 거치) */
     @media (orientation: landscape) {
-      body {
-        flex-direction: row;
-      }
+      body { flex-direction: row; }
       .left-panel {
         flex: 1.45;
         display: flex;
@@ -53,16 +51,12 @@
         gap: 12px;
         height: 100%;
       }
-      .clock-time {
-        font-size: 21vw;
-      }
+      .clock-time { font-size: 21vw; }
     }
 
     /* 세로 모드 (스탠드 거치) */
     @media (orientation: portrait) {
-      body {
-        flex-direction: column;
-      }
+      body { flex-direction: column; }
       .left-panel {
         flex: 0 0 auto;
         display: flex;
@@ -76,9 +70,7 @@
         gap: 12px;
         overflow: hidden;
       }
-      .clock-time {
-        font-size: 25vw;
-      }
+      .clock-time { font-size: 25vw; }
     }
 
     .card {
@@ -135,36 +127,16 @@
       gap: 12px;
     }
 
-    .weather-icon {
-      font-size: 2.2rem;
-    }
-
+    .weather-icon { font-size: 2.2rem; }
     .weather-temp {
       font-size: 1.8rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-
-    .weather-desc {
-      font-size: 0.9rem;
-      color: var(--text-sub);
-    }
-
-    .weather-right {
-      text-align: right;
-    }
-
-    .location-name {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #e5e7eb;
-    }
-
-    .temp-range {
-      font-size: 0.85rem;
-      color: var(--text-sub);
-      margin-top: 2px;
-    }
+    .weather-desc { font-size: 0.9rem; color: var(--text-sub); }
+    .weather-right { text-align: right; }
+    .location-name { font-size: 0.95rem; font-weight: 600; color: #e5e7eb; }
+    .temp-range { font-size: 0.85rem; color: var(--text-sub); margin-top: 2px; }
 
     /* 일정 및 할 일 영역 */
     .schedule-card {
@@ -181,17 +153,29 @@
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text-sub);
-      text-transform: uppercase;
       letter-spacing: 0.04em;
       margin-bottom: 10px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
     }
 
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
     .refresh-btn {
       background: none;
       border: none;
       color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .lock-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
       font-size: 0.8rem;
       cursor: pointer;
     }
@@ -204,9 +188,7 @@
       gap: 8px;
     }
 
-    .list-container::-webkit-scrollbar {
-      display: none;
-    }
+    .list-container::-webkit-scrollbar { display: none; }
 
     .item-row {
       display: flex;
@@ -257,9 +239,96 @@
       text-align: center;
       margin: auto 0;
     }
+
+    /* 비밀번호 잠금 오버레이 */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .lock-overlay.hidden {
+      display: none;
+    }
+
+    .lock-modal {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .lock-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .lock-sub {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .lock-input {
+      width: 100%;
+      background: #000000;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 12px;
+      color: #ffffff;
+      font-size: 1.1rem;
+      text-align: center;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .lock-input:focus {
+      border-color: var(--accent);
+    }
+
+    .lock-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #000000;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .lock-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
+
+  <!-- 비밀번호 잠금 화면 -->
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-modal">
+      <div class="lock-title">🔒 대시보드 잠금</div>
+      <div class="lock-sub">일정을 불러오려면 비밀번호를 입력하세요</div>
+      <input type="password" id="pinInput" class="lock-input" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') submitPin()" />
+      <button class="lock-submit" onclick="submitPin()">잠금 해제</button>
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
 
   <!-- 좌측(또는 상단): 대형 시계 + 날씨 -->
   <div class="left-panel">
@@ -287,11 +356,14 @@
   <div class="right-panel">
     <div class="card schedule-card" style="flex: 1.3;">
       <div class="section-header">
-        <span>📅 오늘의 일정</span>
-        <button class="refresh-btn" onclick="fetchSchedule()">새로고침</button>
+        <span>📅일정</span>
+        <div class="header-actions">
+          <button class="lock-btn" onclick="resetPin()" title="잠금 설정">🔒</button>
+          <button class="refresh-btn" onclick="fetchSchedule()">🔄️</button>
+        </div>
       </div>
       <div class="list-container" id="eventList">
-        <div class="empty-msg">일정을 불러오는 중...</div>
+        <div class="empty-msg">잠금 해제 후 일정을 불러옵니다</div>
       </div>
     </div>
 
@@ -300,14 +372,14 @@
         <span>✅ 할 일 (미리알림)</span>
       </div>
       <div class="list-container" id="taskList">
-        <div class="empty-msg">할 일을 불러오는 중...</div>
+        <div class="empty-msg">잠금 해제 후 할 일을 불러옵니다</div>
       </div>
     </div>
   </div>
 
   <script>
-    // ▼ 여기에 1단계에서 배포한 Google Apps Script 웹 앱 URL을 입력하세요
-    const GAS_WEB_APP_URL = "여기에_웹앱_URL_붙여넣기";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby6VA-EoVig6Ab82OOCOyUcxrv5W5nrqq6OtqRpgscpZ5jsuCvBGrwxQmzaFuLZTygtkg/exec";
+    const STORAGE_KEY = "desk_dashboard_pin";
 
     // 1. 24시간 시계 및 날짜 업데이트
     function updateClock() {
@@ -328,7 +400,44 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // 2. 현재 위치(Wi-Fi/GPS) 기반 날씨 가져오기 (Open-Meteo)
+    // 2. 비밀번호 잠금 처리
+    function initAuth() {
+      const savedPin = localStorage.getItem(STORAGE_KEY);
+      if (savedPin) {
+        document.getElementById('lockOverlay').classList.add('hidden');
+        fetchSchedule(savedPin);
+      } else {
+        document.getElementById('lockOverlay').classList.remove('hidden');
+      }
+    }
+
+    async function submitPin() {
+      const input = document.getElementById('pinInput').value.trim();
+      const errorEl = document.getElementById('lockError');
+      if (!input) {
+        errorEl.textContent = "비밀번호를 입력해 주세요.";
+        return;
+      }
+      errorEl.textContent = "확인 중...";
+      const ok = await fetchSchedule(input);
+      if (ok) {
+        localStorage.setItem(STORAGE_KEY, input);
+        document.getElementById('lockOverlay').classList.add('hidden');
+        document.getElementById('pinInput').value = "";
+        errorEl.textContent = "";
+      } else {
+        errorEl.textContent = "비밀번호가 올바르지 않습니다.";
+      }
+    }
+
+    function resetPin() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('lockOverlay').classList.remove('hidden');
+      document.getElementById('eventList').innerHTML = '<div class="empty-msg">잠금 상태입니다</div>';
+      document.getElementById('taskList').innerHTML = '<div class="empty-msg">잠금 상태입니다</div>';
+    }
+
+    // 3. 현재 위치(Wi-Fi/GPS) 기반 날씨 가져오기
     function fetchWeather() {
       if (!navigator.geolocation) {
         document.getElementById('weatherDesc').textContent = "위치 기능 미지원";
@@ -340,7 +449,6 @@
         const lon = pos.coords.longitude;
 
         try {
-          // 날씨 데이터 요청
           const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul`);
           const weatherData = await weatherRes.json();
 
@@ -355,7 +463,6 @@
           document.getElementById('weatherDesc').textContent = info.desc;
           document.getElementById('tempRange').textContent = `최저 ${minT}° / 최고 ${maxT}°`;
 
-          // 동네 이름 역지오코딩
           const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`);
           const geoData = await geoRes.json();
           const area = geoData.locality || geoData.city || "현재 위치";
@@ -378,19 +485,24 @@
       return { icon: '⛈️', desc: '뇌우' };
     }
 
-    // 3. Google 캘린더 일정 및 할 일 가져오기
-    async function fetchSchedule() {
-      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("여기에")) {
-        document.getElementById('eventList').innerHTML = '<div class="empty-msg">Apps Script URL을 설정하세요</div>';
-        return;
-      }
+    // 4. Google 캘린더 일정 및 할 일 가져오기
+    async function fetchSchedule(pinOverride) {
+      const pin = pinOverride || localStorage.getItem(STORAGE_KEY);
+      if (!pin) return false;
 
       try {
-        const res = await fetch(GAS_WEB_APP_URL);
+        const url = `${GAS_WEB_APP_URL}?pin=${encodeURIComponent(pin)}`;
+        const res = await fetch(url);
         const data = await res.json();
+
+        if (data.error === "INVALID_PIN") {
+          localStorage.removeItem(STORAGE_KEY);
+          document.getElementById('lockOverlay').classList.remove('hidden');
+          return false;
+        }
+
         const nowMs = Date.now();
 
-        // 일정 렌더링
         const eventContainer = document.getElementById('eventList');
         if (!data.events || data.events.length === 0) {
           eventContainer.innerHTML = '<div class="empty-msg">오늘 등록된 일정이 없습니다</div>';
@@ -407,7 +519,6 @@
           }).join('');
         }
 
-        // 할 일 렌더링
         const taskContainer = document.getElementById('taskList');
         if (!data.tasks || data.tasks.length === 0) {
           taskContainer.innerHTML = '<div class="empty-msg">남은 할 일이 없습니다</div>';
@@ -419,8 +530,10 @@
             </div>
           `).join('');
         }
+        return true;
       } catch (e) {
         document.getElementById('eventList').innerHTML = '<div class="empty-msg">일정 불러오기 실패</div>';
+        return false;
       }
     }
 
@@ -428,7 +541,7 @@
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // 4. 화면 자동 꺼짐 방지 (Wake Lock API)
+    // 5. 화면 자동 꺼짐 방지
     let wakeLock = null;
     async function requestWakeLock() {
       try {
@@ -444,12 +557,12 @@
       }
     });
 
-    // 초기 실행 및 주기적 갱신 (날씨 30분, 일정 10분)
+    // 초기 실행
     fetchWeather();
-    fetchSchedule();
+    initAuth();
     requestWakeLock();
     setInterval(fetchWeather, 30 * 60 * 1000);
-    setInterval(fetchSchedule, 10 * 60 * 1000);
+    setInterval(() => fetchSchedule(), 10 * 60 * 1000);
   </script>
 </body>
 </html>
